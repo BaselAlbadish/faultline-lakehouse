@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faultline: crash viewer</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+.strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 18px; }
+.cell { width: 20px; height: 26px; padding: 0; border-radius: 5px; border: 1px solid var(--line); background: #2a3a30; }
+.cell.bad { background: #57272b; } .cell.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cell::after { content: ""; display: block; width: 6px; height: 6px; margin: auto; border-radius: 50%; background: var(--good); }
+.cell.bad::after { border-radius: 1px; background: var(--bad); }
+</style>
+<main>
+  <header><img src="assets/logo.svg" alt=""><h1>Faultline crash viewer</h1></header>
+  <p class="lead">Choose a commit strategy, then a crash point. Each cell is one run that was stopped there, restarted, and compared with the source database.</p>
+  <div class="controls"><label>Design<select id="design"></select></label></div>
+  <div class="row"><h2 id="count"></h2><span class="muted" style="font-size:13px">Round: everything right. Square: something wrong.</span></div>
+  <div class="strip" id="strip" role="group" aria-label="Crash points"></div>
+  <div class="card" style="margin-bottom:16px"><div class="row"><h2 style="margin:0">Process killed <span id="point"></span></h2><span id="verdict"></span></div></div>
+  <div class="grid three">
+    <div class="card stat"><b id="money"></b><span id="moneyNote"></span></div>
+    <div class="card stat"><b id="raw"></b><span id="rawNote"></span></div>
+    <div class="card stat"><b id="mix"></b><span id="mixNote"></span></div>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<script src="demo.js"></script>
+<script>
+const D = window.DEMO, $ = id => document.getElementById(id), names = Object.keys(D.designs);
+const eur = c => "€" + (c / 100).toLocaleString("en", { maximumFractionDigits: 0 });
+for (const n of names) $("design").append(new Option(n, n));
+let at = 0;
+function strip() {
+  const rows = D.designs[$("design").value], ok = rows.filter(r => r.ok).length;
+  $("count").textContent = `${ok} of ${rows.length} crash points end with everything right`;
+  $("strip").replaceChildren(...rows.map((r, i) => { const b = document.createElement("button"); b.className = "cell" + (r.ok ? "" : " bad"); b.title = r.point; b.setAttribute("aria-label", `Crash ${i + 1}, ${r.point}, ${r.ok ? "right" : "wrong"}`); b.onclick = () => show(i); return b; }));
+  const bad = rows.findIndex(r => !r.ok); show(bad < 0 ? Math.floor(rows.length / 2) : bad);
+}
+function show(i) {
+  at = i; const r = D.designs[$("design").value][i];
+  [...$("strip").children].forEach((c, k) => c.classList.toggle("on", k === i));
+  $("point").textContent = r.point; $("verdict").className = "tag " + (r.ok ? "good" : "bad"); $("verdict").textContent = r.ok ? "Fully recovered" : "Not recovered";
+  $("money").textContent = r.wrong_cents ? eur(r.wrong_cents) + " off" : "Exact";
+  $("moneyNote").textContent = `Final revenue report, against ${eur(D.truth_cents)} in the shop`;
+  $("raw").textContent = r.lost ? `${r.lost} lost` : r.doubled ? `${r.doubled} doubled` : "Each one once";
+  $("rawNote").textContent = `Raw log, out of ${D.messages.toLocaleString("en")} messages`;
+  $("mix").textContent = r.readers_consistent ? "Consistent" : "Mixed versions"; $("mixNote").textContent = "What a reader saw between the crash and the restart";
+}
+$("design").onchange = strip; $("design").value = names[0]; strip();
+document.addEventListener("keydown", e => { if (e.target.tagName === "SELECT") return; const n = $("strip").children.length; if (e.key === "ArrowRight") show((at + 1) % n); if (e.key === "ArrowLeft") show((at + n - 1) % n); });
+$("foot").innerHTML = `Batches of ${D.batch} messages from a generated shop feed with repeats, late arrivals and broken records. <a href="https://github.com/BaselAlbadish/faultline-lakehouse">Source and method</a>`;
+</script>
+</html>

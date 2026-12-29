@@ -1,0 +1,100 @@
+{
+  "speed": {
+    "500": {
+      "messages": 20000,
+      "per_second": 13477.078786662676,
+      "batch_ms": 37.54530398873612
+    },
+    "compaction": {
+      "files": [
+        40,
+        1
+      ],
+      "query_ms": [
+        17.131372005678713,
+        1.3458729954436421
+      ]
+    },
+    "2000": {
+      "messages": 65441,
+      "per_second": 25742.72761081722,
+      "batch_ms": 70.42444200487807
+    },
+    "10000": {
+      "messages": 65441,
+      "per_second": 57885.12082726672,
+      "batch_ms": 148.9780450356193
+    }
+  },
+  "quarantine": {
+    "messages": 21756,
+    "malformed": 190,
+    "caught": 190,
+    "good_ones_held": 0,
+    "reasons": {
+      "customer_id is missing": 44,
+      "ordered_at is not a timestamp": 39,
+      "amount_cents is below 0": 38,
+      "amount_cents should be int, got str": 37,
+      "status has an unknown value": 32
+    }
+  },
+  "three_workers": {
+    "revenue_right": true,
+    "lost": 0,
+    "doubled": 0,
+    "versions": 44
+  },
+  "designs": {
+    "Offset saved first": {
+      "crashes": 240,
+      "all_right": 0.475,
+      "revenue_right": 0.575,
+      "raw_log_exact": 0.875,
+      "readers_consistent": 0.775,
+      "worst_wrong_cents": 5417975,
+      "worst_lost": 450,
+      "worst_doubled": 0
+    },
+    "Offset saved last, newest arrival wins": {
+      "crashes": 240,
+      "all_right": 0.0,
+      "revenue_right": 0.0,
+      "raw_log_exact": 0.475,
+      "readers_consistent": 0.775,
+      "worst_wrong_cents": 209186,
+      "worst_lost": 0,
+      "worst_doubled": 450
+    },
+    "Offset saved last, newest change wins": {
+      "crashes": 240,
+      "all_right": 0.475,
+      "revenue_right": 1.0,
+      "raw_log_exact": 0.475,
+      "readers_consistent": 0.775,
+      "worst_wrong_cents": 0,
+      "worst_lost": 0,
+      "worst_doubled": 450
+    },
+    "Faultline: one commit for everything": {
+      "crashes": 342,
+      "all_right": 1.0,
+      "revenue_right": 1.0,
+      "raw_log_exact": 1.0,
+      "readers_consistent": 1.0,
+      "worst_wrong_cents": 0,
+      "worst_lost": 0,
+      "worst_doubled": 0
+    }
+  },
+  "storms": {
+    "runs": 60,
+    "crashes": 190,
+    "right": 60
+  },
+  "kills": {
+    "runs": 5,
+    "kills": 40,
+    "right": 5
+  }
+}

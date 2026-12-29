@@ -1,0 +1,15 @@
+# What the shop database promises to send. Checked on every message.
+orders:
+  version: 1
+  columns:
+    - {name: id, type: int, min: 1}
+    - {name: customer_id, type: int, min: 1}
+    - {name: amount_cents, type: int, min: 0}
+    - {name: status, type: string, allowed: [new, paid, shipped, refunded, cancelled]}
+    - {name: ordered_at, type: timestamp}
+customers:
+  version: 1
+  columns:
+    - {name: id, type: int, min: 1}
+    - {name: country, type: string}
+    - {name: email, type: string}
